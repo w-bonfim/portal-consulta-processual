@@ -16,6 +16,19 @@ class SituacaoRepository extends ServiceEntityRepository
         parent::__construct($registry, Situacao::class);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function opcoes(): array
+    {
+        $opcoes = [];
+        foreach ($this->findBy([], ['id' => 'ASC']) as $situacao) {
+            $opcoes[$situacao->getSlug()] = $situacao->getDescricao();
+        }
+
+        return $opcoes;
+    }
+
 //    /**
 //     * @return Situacao[] Returns an array of Situacao objects
 //     */
