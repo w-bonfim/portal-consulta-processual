@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Consulta de processos{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4">Consulta de processos</h1>
+
+    <form method="get" action="{{ path('busca') }}" class="card card-body mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="numero" class="form-label">Número do processo</label>
+                <input type="search" id="numero" name="numero" value="{{ filtros.numero }}" class="form-control" placeholder="0000000-00.0000.0.00.0000">
+            </div>
+            <div class="col-md-3">
+                <label for="parte" class="form-label">Parte</label>
+                <input type="search" id="parte" name="parte" value="{{ filtros.parte }}" class="form-control" placeholder="Nome da parte">
+            </div>
+            <div class="col-md-2">
+                <label for="situacao" class="form-label">Situação</label>
+                <select id="situacao" name="situacao" class="form-select">
+                    <option value="">Todas</option>
+                    {% for slug, descricao in situacoes %}
+                        <option value="{{ slug }}" {{ filtros.situacao == slug ? 'selected' }}>{{ descricao }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="ordenar" class="form-label">Ordenar por</label>
+                <select id="ordenar" name="ordenar" class="form-select">
+                    {% for valor, rotulo in ordens %}
+                        <option value="{{ valor }}" {{ ordenar == valor ? 'selected' }}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Buscar</button>
+                {% if filtros.numero or filtros.parte or filtros.situacao %}
+                    <a href="{{ path('busca') }}" class="btn btn-outline-secondary">Limpar</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        {% set cards = {'': 'Total'}|merge(situacoes|filter((d, s) => s != 'suspenso')) %}
+        {% for slug, rotulo in cards %}
+            <div class="col-6 col-md-3">
+                <div class="card card-body card-total">
+                    <span class="text-secondary small">{{ rotulo }}</span>
+                    <span class="valor">{{ slug ? (totais[slug] ?? 0) : total }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if processos is empty %}
+        <div class="card card-body text-center text-secondary py-5">
+            Nenhum processo encontrado para os filtros informados.
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Processo</th>
+                            <th>Partes</th>
+                            <th>Situação</th>
+                            <th>Última movimentação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in processos %}
+                            {% set ultima = p.movimentacoes|first %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ p.numeroProcesso }}</div>
+                                    <div class="small text-secondary">{{ p.classe.descricao }}</div>
+                                </td>
+                                <td class="small">
+                                    {% for vinculo in p.partes %}
+                                        <div><span class="text-secondary">{{ vinculo.polo.descricao }}:</span> {{ vinculo.parte.nome }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill etiqueta-{{ p.situacao.slug }}">{{ p.situacao.descricao }}</span>
+                                </td>
+                                <td class="small">
+                                    {% if ultima %}
+                                        <div>{{ ultima.tipoMovimento.descricao }}</div>
+                                        <div class="text-secondary">{{ ultima.dataMovimentacao|date('d/m/Y H:i') }}</div>
+                                    {% else %}
+                                        <span class="text-secondary">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Paginação">
+            <span class="small text-secondary">
+                Mostrando {{ inicio }}–{{ inicio + processos|length - 1 }} de {{ total }}
+            </span>
+            {% if totalPaginas > 1 %}
+                <ul class="pagination mb-0">
+                    {% for n in 1..totalPaginas %}
+                        <li class="page-item {{ n == pagina ? 'active' }}">
+                            <a class="page-link" href="{{ path('busca', app.request.query.all|merge({pagina: n})) }}"
+                               {% if n == pagina %}aria-current="page"{% endif %}>{{ n }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}
