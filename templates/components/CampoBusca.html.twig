@@ -1,0 +1,25 @@
+{% props id, rotulo, nome, valor = null, tipo = 'texto', placeholder = null, icone = null, opcoes = {}, opcaoVazia = null, rotuloEmLinha = false, form = null %}
+
+<div {{ attributes.defaults({class: 'pc-campo' ~ (rotuloEmLinha ? ' pc-campo--em-linha')}) }}>
+    <label for="{{ id }}" class="pc-campo__rotulo">{{ rotulo }}</label>
+
+    {% if tipo == 'select' %}
+        <select id="{{ id }}" name="{{ nome }}" class="form-select" {% if form %}form="{{ form }}"{% endif %}>
+            {% if opcaoVazia is not null %}
+                <option value="">{{ opcaoVazia }}</option>
+            {% endif %}
+            {% for valorOpcao, rotuloOpcao in opcoes %}
+                <option value="{{ valorOpcao }}" {{ valorOpcao ~ '' == valor ? 'selected' }}>{{ rotuloOpcao }}</option>
+            {% endfor %}
+        </select>
+    {% else %}
+        <div class="pc-campo__controle {{ icone ? 'pc-campo__controle--com-icone' }}">
+            {% if icone %}
+                <twig:ux:icon :name="icone" class="pc-icone pc-campo__icone" />
+            {% endif %}
+            <input type="search" id="{{ id }}" name="{{ nome }}" value="{{ valor }}" class="form-control" autocomplete="off"
+                   {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+                   {% if form %}form="{{ form }}"{% endif %}>
+        </div>
+    {% endif %}
+</div>

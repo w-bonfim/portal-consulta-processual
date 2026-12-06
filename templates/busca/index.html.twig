@@ -1,119 +1,102 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Consulta de processos{% endblock %}
+{% block title %}Consulta de processos - Portal Jurídico{% endblock %}
 
 {% block body %}
-    <h1 class="h3 mb-4">Consulta de processos</h1>
+    <div data-controller="busca painel" data-busca-url-value="{{ path('busca_resultados') }}">
+        <h1 class="pc-titulo-pagina">Consulta de processos</h1>
+        <p class="pc-subtitulo-pagina">Pesquise e acompanhe processos judiciais de forma rápida e segura.</p>
 
-    <form method="get" action="{{ path('busca') }}" class="card card-body mb-4">
-        <div class="row g-3 align-items-end">
-            <div class="col-md-3">
-                <label for="numero" class="form-label">Número do processo</label>
-                <input type="search" id="numero" name="numero" value="{{ filtros.numero }}" class="form-control" placeholder="0000000-00.0000.0.00.0000">
-            </div>
-            <div class="col-md-3">
-                <label for="parte" class="form-label">Parte</label>
-                <input type="search" id="parte" name="parte" value="{{ filtros.parte }}" class="form-control" placeholder="Nome da parte">
-            </div>
-            <div class="col-md-2">
-                <label for="situacao" class="form-label">Situação</label>
-                <select id="situacao" name="situacao" class="form-select">
-                    <option value="">Todas</option>
-                    {% for slug, descricao in situacoes %}
-                        <option value="{{ slug }}" {{ filtros.situacao == slug ? 'selected' }}>{{ descricao }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label for="ordenar" class="form-label">Ordenar por</label>
-                <select id="ordenar" name="ordenar" class="form-select">
-                    {% for valor, rotulo in ordens %}
-                        <option value="{{ valor }}" {{ ordenar == valor ? 'selected' }}>{{ rotulo }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-fill">Buscar</button>
-                {% if filtros.numero or filtros.parte or filtros.situacao %}
-                    <a href="{{ path('busca') }}" class="btn btn-outline-secondary">Limpar</a>
-                {% endif %}
-            </div>
-        </div>
-    </form>
-
-    <div class="row g-3 mb-4">
-        {% set cards = {'': 'Total'}|merge(situacoes|filter((d, s) => s != 'suspenso')) %}
-        {% for slug, rotulo in cards %}
-            <div class="col-6 col-md-3">
-                <div class="card card-body card-total">
-                    <span class="text-secondary small">{{ rotulo }}</span>
-                    <span class="valor">{{ slug ? (totais[slug] ?? 0) : total }}</span>
+        <form id="form-filtros" class="pc-card pc-filtros" method="get" action="{{ path('busca') }}"
+              data-busca-target="form" data-action="submit->busca#buscar">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6 col-lg">
+                    <twig:CampoBusca id="filtro-numero" rotulo="Número do processo" nome="numero"
+                                     :valor="filtros.numero" placeholder="Ex.: 0001234-56.2024.8.19.0001" icone="lucide:search" />
+                </div>
+                <div class="col-12 col-md-6 col-lg">
+                    <twig:CampoBusca id="filtro-parte" rotulo="Parte" nome="parte"
+                                     :valor="filtros.parte" placeholder="Nome da parte" icone="lucide:user" />
+                </div>
+                <div class="col-12 col-md-6 col-lg-2">
+                    <twig:CampoBusca id="filtro-situacao" rotulo="Situação" nome="situacao" tipo="select"
+                                     :valor="filtros.situacao" :opcoes="situacoes" opcaoVazia="Todas" />
+                </div>
+                <div class="col-12 col-md-6 col-lg-auto">
+                    <div class="pc-filtros__botoes">
+                        <button type="submit" class="btn btn-primary pc-btn-buscar" data-busca-target="botaoBuscar">
+                            <twig:ux:icon name="lucide:search" />
+                            Buscar
+                        </button>
+                        <a href="{{ path('busca') }}" class="pc-link-limpar" data-action="busca#limpar">Limpar filtros</a>
+                    </div>
                 </div>
             </div>
-        {% endfor %}
+
+            <input type="hidden" name="pagina" value="{{ pagina }}" data-busca-target="pagina">
+        </form>
+
+        <div class="pc-area-resultados" data-busca-target="resultados">
+            {% block resultados %}
+                <div class="row g-3 my-1">
+                    <div class="col-6 col-lg-3">
+                        <twig:CardTotal :valor="total" rotulo="Processos encontrados" icone="lucide:folder" />
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <twig:CardTotal :valor="totais['em-andamento'] ?? 0" rotulo="Em andamento" icone="lucide:refresh-cw" variante="em-andamento" />
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <twig:CardTotal :valor="totais['aguardando-ato'] ?? 0" rotulo="Aguardando ato" icone="lucide:hourglass" variante="aguardando-ato" />
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <twig:CardTotal :valor="totais['baixado'] ?? 0" rotulo="Baixados" icone="lucide:circle-check" variante="baixado" />
+                    </div>
+                </div>
+
+                <section class="pc-card pc-resultados mt-3"
+                         data-total="{{ total }}" data-pagina="{{ pagina }}" data-total-paginas="{{ totalPaginas }}">
+                    <header class="pc-resultados__cabecalho">
+                        <h2 class="pc-resultados__titulo">
+                            Resultados
+                            <span class="pc-resultados__contagem">{{ total }} {{ total == 1 ? 'processo' : 'processos' }}</span>
+                        </h2>
+                        <twig:CampoBusca id="filtro-ordenar" rotulo="Ordenar por" nome="ordenar" tipo="select"
+                                         :valor="ordenar" :opcoes="ordens" rotuloEmLinha form="form-filtros"
+                                         data-action="change->busca#buscar" />
+                    </header>
+
+                    {% if processos is empty %}
+                        <twig:SemResultado titulo="Nenhum processo encontrado"
+                                           mensagem="Revise os filtros ou limpe a busca para ver todos os processos.">
+                            <a href="{{ path('busca') }}" class="btn pc-btn-detalhes mt-3" data-action="busca#limpar">Limpar filtros</a>
+                        </twig:SemResultado>
+                    {% else %}
+                        {{ include('layout/lista_processos.html.twig') }}
+
+                        {% if totalPaginas > 1 %}
+                            <footer class="pc-resultados__rodape">
+                                <p class="pc-resultados__faixa mb-0">
+                                    Mostrando {{ inicio }}-{{ inicio + processos|length - 1 }} de {{ total }}
+                                </p>
+                                <twig:Paginador :pagina="pagina" :totalPaginas="totalPaginas" rota="busca"
+                                                :parametros="filtros|merge({ordenar: ordenar})|filter(v => v is not empty)" />
+                            </footer>
+                        {% endif %}
+                    {% endif %}
+                </section>
+            {% endblock %}
+        </div>
+
+        <template data-busca-target="templateErro">
+            <section class="pc-card pc-resultados mt-3">
+                <twig:SemResultado variante="erro" icone="lucide:triangle-alert"
+                                   titulo="Não foi possível carregar os processos"
+                                   mensagem="Ocorreu um erro na requisição. Verifique sua conexão e tente novamente.">
+                    <button type="button" class="btn pc-btn-detalhes mt-3" data-action="busca#repetir">Tentar novamente</button>
+                </twig:SemResultado>
+            </section>
+        </template>
+
+        {{ include('layout/painel.html.twig') }}
     </div>
-
-    {% if processos is empty %}
-        <div class="card card-body text-center text-secondary py-5">
-            Nenhum processo encontrado para os filtros informados.
-        </div>
-    {% else %}
-        <div class="card">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Processo</th>
-                            <th>Partes</th>
-                            <th>Situação</th>
-                            <th>Última movimentação</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for p in processos %}
-                            {% set ultima = p.movimentacoes|first %}
-                            <tr>
-                                <td>
-                                    <div class="fw-semibold">{{ p.numeroProcesso }}</div>
-                                    <div class="small text-secondary">{{ p.classe.descricao }}</div>
-                                </td>
-                                <td class="small">
-                                    {% for vinculo in p.partes %}
-                                        <div><span class="text-secondary">{{ vinculo.polo.descricao }}:</span> {{ vinculo.parte.nome }}</div>
-                                    {% endfor %}
-                                </td>
-                                <td>
-                                    <span class="badge rounded-pill etiqueta-{{ p.situacao.slug }}">{{ p.situacao.descricao }}</span>
-                                </td>
-                                <td class="small">
-                                    {% if ultima %}
-                                        <div>{{ ultima.tipoMovimento.descricao }}</div>
-                                        <div class="text-secondary">{{ ultima.dataMovimentacao|date('d/m/Y H:i') }}</div>
-                                    {% else %}
-                                        <span class="text-secondary">&mdash;</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Paginação">
-            <span class="small text-secondary">
-                Mostrando {{ inicio }}–{{ inicio + processos|length - 1 }} de {{ total }}
-            </span>
-            {% if totalPaginas > 1 %}
-                <ul class="pagination mb-0">
-                    {% for n in 1..totalPaginas %}
-                        <li class="page-item {{ n == pagina ? 'active' }}">
-                            <a class="page-link" href="{{ path('busca', app.request.query.all|merge({pagina: n})) }}"
-                               {% if n == pagina %}aria-current="page"{% endif %}>{{ n }}</a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </nav>
-    {% endif %}
 {% endblock %}

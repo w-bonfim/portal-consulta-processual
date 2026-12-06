@@ -19,12 +19,26 @@ final class BuscaController extends AbstractController
         'distribuicao' => 'Data de distribuição',
     ];
 
+    public function __construct(
+        private ProcessoRepository $processoRepository,
+        private SituacaoRepository $situacaoRepository,
+    ) {
+    }
+
     #[Route('/', name: 'busca', methods: ['GET'])]
-    public function index(
-        Request $request,
-        ProcessoRepository $processoRepository,
-        SituacaoRepository $situacaoRepository,
-    ): Response {
+    public function index(Request $request): Response
+    {
+        return $this->render('busca/index.html.twig', $this->dadosDaBusca($request));
+    }
+
+    #[Route('/busca/resultados', name: 'busca_resultados', methods: ['GET'])]
+    public function resultados(Request $request): Response
+    {
+        return $this->renderBlock('busca/index.html.twig', 'resultados', $this->dadosDaBusca($request));
+    }
+
+    private function dadosDaBusca(Request $request): array
+    {
         $filtros = [
             'numero' => trim($request->query->getString('numero')),
             'parte' => trim($request->query->getString('parte')),
@@ -36,22 +50,22 @@ final class BuscaController extends AbstractController
             $ordenar = 'ultima_mov';
         }
 
-        $totais = $processoRepository->totalPorSituacao($filtros);
+        $totais = $this->processoRepository->totalPorSituacao($filtros);
         $total = array_sum($totais);
         $totalPaginas = max(1, (int) ceil($total / self::POR_PAGINA));
         $pagina = min(max(1, $request->query->getInt('pagina', 1)), $totalPaginas);
 
-        return $this->render('busca/index.html.twig', [
-            'processos' => $processoRepository->buscar($filtros, $ordenar, $pagina, self::POR_PAGINA),
+        return [
+            'processos' => $this->processoRepository->buscar($filtros, $ordenar, $pagina, self::POR_PAGINA),
             'filtros' => $filtros,
             'ordenar' => $ordenar,
             'ordens' => self::ORDENS,
-            'situacoes' => $situacaoRepository->opcoes(),
+            'situacoes' => $this->situacaoRepository->opcoes(),
             'totais' => $totais,
             'total' => $total,
             'pagina' => $pagina,
             'totalPaginas' => $totalPaginas,
             'inicio' => ($pagina - 1) * self::POR_PAGINA + 1,
-        ]);
+        ];
     }
 }

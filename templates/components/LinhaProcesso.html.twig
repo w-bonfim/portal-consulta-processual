@@ -1,0 +1,53 @@
+{% props processo, variante = 'linha' %}
+
+{% set ultima = processo.movimentacoes|first %}
+{% set situacao = processo.situacao %}
+{% set partes = processo.partes|map(v => v.parte.nome)|join(' x ') %}
+{% set url_detalhe = path('processo_detalhe', {id: processo.id}) %}
+{% set url_painel = path('processo_painel', {id: processo.id}) %}
+
+{% if variante == 'linha' %}
+    <tr {{ attributes.defaults({class: 'pc-item', 'data-item-id': processo.id}) }}>
+        <td>
+            <a href="{{ url_detalhe }}" class="pc-item__numero" data-action="painel#abrir" data-painel-url-param="{{ url_painel }}">{{ processo.numeroProcesso }}</a>
+        </td>
+        <td>{{ partes }}</td>
+        <td>{{ processo.classe.descricao }}</td>
+        <td><twig:Etiqueta :rotulo="situacao.descricao" :variante="situacao.slug" /></td>
+        <td>
+            {% if ultima %}
+                <span class="pc-item__mov-tipo">{{ ultima.tipoMovimento.descricao }}</span>
+                <span class="pc-item__mov-data">{{ ultima.dataMovimentacao|date('d/m/Y H:i') }}</span>
+            {% else %}
+                <span class="text-body-secondary">-</span>
+            {% endif %}
+        </td>
+        <td>
+            {{ include('components/_acoes.html.twig') }}
+        </td>
+    </tr>
+{% else %}
+    <li {{ attributes.defaults({class: 'pc-card pc-item pc-item--cartao', 'data-item-id': processo.id}) }}>
+        <div class="pc-item__topo">
+            <a href="{{ url_detalhe }}" class="pc-item__numero" data-action="painel#abrir" data-painel-url-param="{{ url_painel }}">{{ processo.numeroProcesso }}</a>
+            <twig:Etiqueta :rotulo="situacao.descricao" :variante="situacao.slug" />
+        </div>
+        <p class="pc-item__partes">{{ partes }}</p>
+        <dl class="pc-item__dados">
+            <div>
+                <dt>Classe</dt>
+                <dd>{{ processo.classe.descricao }}</dd>
+            </div>
+            <div>
+                <dt>Última movimentação</dt>
+                <dd>
+                    {% if ultima %}
+                        <span class="pc-item__mov-tipo">{{ ultima.tipoMovimento.descricao }}</span>
+                        <span class="pc-item__mov-data">{{ ultima.dataMovimentacao|date('d/m/Y H:i') }}</span>
+                    {% else %}-{% endif %}
+                </dd>
+            </div>
+        </dl>
+        {{ include('components/_acoes.html.twig') }}
+    </li>
+{% endif %}

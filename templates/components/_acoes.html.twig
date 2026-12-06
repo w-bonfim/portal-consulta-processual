@@ -1,0 +1,8 @@
+<div class="pc-item__acoes">
+    <a href="{{ url_detalhe }}" class="btn pc-btn-detalhes"
+       data-action="painel#abrir" data-painel-url-param="{{ url_painel }}">
+        <twig:ux:icon name="lucide:eye" />
+        Detalhes
+    </a>
+    <twig:BotaoFavorito :processo="processo" />
+</div>

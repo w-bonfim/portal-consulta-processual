@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ processo.numeroProcesso }} - Portal Jurídico{% endblock %}
+
+{% block body %}
+    <a href="{{ path('busca') }}" class="pc-link-voltar">Voltar para a consulta</a>
+    <h1 class="pc-titulo-pagina mt-2 mb-4">Detalhes do processo</h1>
+
+    <div class="pc-card pc-detalhe-pagina">
+        {{ include('processo/_conteudo.html.twig') }}
+    </div>
+{% endblock %}

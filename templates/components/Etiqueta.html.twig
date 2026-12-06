@@ -1,0 +1,7 @@
+{% props rotulo, variante = 'neutro', comPonto = true %}
+{% set variante = variante in ['em-andamento', 'aguardando-ato', 'baixado', 'suspenso'] ? variante : 'neutro' %}
+
+<span {{ attributes.defaults({class: 'pc-badge pc-badge--' ~ variante}) }}>
+    {%- if comPonto %}<span class="pc-badge__ponto" aria-hidden="true"></span>{% endif -%}
+    {{ rotulo }}
+</span>

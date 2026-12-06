@@ -1,0 +1,10 @@
+{% props titulo, mensagem = null, icone = 'lucide:search-x', variante = 'neutro' %}
+
+<div {{ attributes.defaults({class: 'pc-estado pc-estado--' ~ variante}) }}>
+    <span class="pc-estado__icone"><twig:ux:icon :name="icone" /></span>
+    <p class="pc-estado__titulo">{{ titulo }}</p>
+    {% if mensagem %}
+        <p class="pc-estado__mensagem">{{ mensagem }}</p>
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>

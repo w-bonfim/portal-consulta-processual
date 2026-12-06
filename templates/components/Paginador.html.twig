@@ -1,0 +1,36 @@
+{% props pagina, totalPaginas, rota, parametros = {} %}
+
+{% if totalPaginas > 1 %}
+    <nav {{ attributes.defaults({class: 'pc-paginacao'}) }}>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item {{ pagina <= 1 ? 'disabled' }}">
+                {% if pagina > 1 %}
+                    <a class="page-link" href="{{ path(rota, parametros|merge({pagina: pagina - 1})) }}"
+                       data-action="busca#irParaPagina" data-busca-pagina-param="{{ pagina - 1 }}">Anterior</a>
+                {% else %}
+                    <span class="page-link" aria-disabled="true">Anterior</span>
+                {% endif %}
+            </li>
+
+            {% for numero in 1..totalPaginas %}
+                <li class="page-item {{ numero == pagina ? 'active' }}">
+                    {% if numero == pagina %}
+                        <span class="page-link" aria-current="page">{{ numero }}</span>
+                    {% else %}
+                        <a class="page-link" href="{{ path(rota, parametros|merge({pagina: numero})) }}"
+                           data-action="busca#irParaPagina" data-busca-pagina-param="{{ numero }}">{{ numero }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+
+            <li class="page-item {{ pagina >= totalPaginas ? 'disabled' }}">
+                {% if pagina < totalPaginas %}
+                    <a class="page-link" href="{{ path(rota, parametros|merge({pagina: pagina + 1})) }}"
+                       data-action="busca#irParaPagina" data-busca-pagina-param="{{ pagina + 1 }}">Próxima</a>
+                {% else %}
+                    <span class="page-link" aria-disabled="true">Próxima</span>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+{% endif %}

@@ -1,0 +1,26 @@
+<div class="offcanvas offcanvas-end pc-painel" tabindex="-1" id="painel-detalhe"
+     aria-labelledby="painel-detalhe-titulo" data-painel-target="janela">
+    <div class="offcanvas-header pc-painel__cabecalho">
+        <h2 class="offcanvas-title pc-painel__titulo" id="painel-detalhe-titulo">Detalhes do processo</h2>
+        <button type="button" class="pc-painel__fechar" data-bs-dismiss="offcanvas" aria-label="Fechar detalhes">
+            <twig:ux:icon name="lucide:x" />
+        </button>
+    </div>
+
+    <div class="offcanvas-body pc-painel__corpo" data-painel-target="conteudo"></div>
+
+    <template data-painel-target="carregando">
+        <div class="pc-estado">
+            <span class="spinner-border text-primary mb-3" aria-hidden="true"></span>
+            <p class="pc-estado__mensagem">Carregando detalhes...</p>
+        </div>
+    </template>
+
+    <template data-painel-target="erro">
+        <twig:SemResultado variante="erro" icone="lucide:triangle-alert"
+                           titulo="Não foi possível carregar os detalhes"
+                           mensagem="Ocorreu um erro na requisição. Tente novamente.">
+            <button type="button" class="btn pc-btn-detalhes mt-3" data-action="painel#tentarNovamente">Tentar novamente</button>
+        </twig:SemResultado>
+    </template>
+</div>

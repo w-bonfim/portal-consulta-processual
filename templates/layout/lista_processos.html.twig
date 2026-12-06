@@ -1,0 +1,25 @@
+<div class="table-responsive d-none d-lg-block">
+    <table class="table pc-tabela mb-0">
+        <thead>
+            <tr>
+                <th>Processo</th>
+                <th>Partes</th>
+                <th>Classe</th>
+                <th>Situação</th>
+                <th>Última movimentação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for processo in processos %}
+                <twig:LinhaProcesso :processo="processo" />
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<ul class="pc-lista-cartoes d-lg-none">
+    {% for processo in processos %}
+        <twig:LinhaProcesso :processo="processo" variante="cartao" />
+    {% endfor %}
+</ul>

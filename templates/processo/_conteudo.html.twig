@@ -1,0 +1,46 @@
+{% set situacao = processo.situacao %}
+
+<div class="pc-detalhe">
+    <div class="pc-detalhe__topo">
+        <h3 class="pc-detalhe__numero">{{ processo.numeroProcesso }}</h3>
+        <twig:BotaoFavorito :processo="processo" class="pc-favorito--grande" />
+    </div>
+
+    <dl class="pc-detalhe__dados">
+        <div>
+            <dt><twig:ux:icon name="lucide:file-text" /> Classe</dt>
+            <dd>{{ processo.classe.descricao }}</dd>
+        </div>
+        <div>
+            <dt><twig:ux:icon name="lucide:users" /> Partes</dt>
+            <dd>{{ processo.partes|map(v => v.parte.nome)|join(' x ') }}</dd>
+        </div>
+        <div>
+            <dt><twig:ux:icon name="lucide:clock" /> Situação</dt>
+            <dd><twig:Etiqueta :rotulo="situacao.descricao" :variante="situacao.slug" /></dd>
+        </div>
+        <div>
+            <dt><twig:ux:icon name="lucide:calendar" /> Distribuição</dt>
+            <dd>{{ processo.dataDistribuicao|date('d/m/Y') }}</dd>
+        </div>
+    </dl>
+
+    <h4 class="pc-detalhe__secao">Movimentações</h4>
+
+    {% if processo.movimentacoes is empty %}
+        <p class="text-body-secondary small mb-0">Nenhuma movimentação registrada.</p>
+    {% else %}
+        <ol class="pc-timeline">
+            {% for mov in processo.movimentacoes %}
+                <li class="pc-timeline__item {{ loop.first ? 'pc-timeline__item--atual' }}">
+                    <span class="pc-timeline__marcador" aria-hidden="true"></span>
+                    <p class="pc-timeline__tipo">{{ mov.tipoMovimento.descricao }}</p>
+                    <span class="pc-timeline__data">{{ mov.dataMovimentacao|date('d/m/Y H:i') }}</span>
+                    {% if mov.descricao %}
+                        <p class="pc-timeline__descricao">{{ mov.descricao }}</p>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+</div>

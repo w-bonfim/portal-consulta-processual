@@ -1,0 +1,10 @@
+{% props processo %}
+
+<button type="button" {{ attributes.defaults({class: 'pc-favorito'}) }}
+        aria-pressed="false"
+        aria-label="Favoritar o processo {{ processo.numeroProcesso }}"
+        data-controller="favoritar"
+        data-favoritar-id-value="{{ processo.id }}"
+        data-action="favoritar#alternar">
+    <twig:ux:icon name="lucide:star" />
+</button>
