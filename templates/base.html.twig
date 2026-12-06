@@ -3,17 +3,28 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Consulta Processual{% endblock %}</title>
+        <title>{% block title %}Portal Jurídico{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%230b1f4d%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M12 3v18m7-13l3 8a5 5 0 0 1-6 0zV7%22/><path d=%22M3 7h1a17 17 0 0 0 8-2a17 17 0 0 0 8 2h1M5 8l3 8a5 5 0 0 1-6 0zV7m2 14h10%22/></svg>">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
         {% block stylesheets %}{% endblock %}
+
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body>
+    <body class="d-flex flex-column min-vh-100">
         {{ include('layout/cabecalho.html.twig') }}
-        <main class="container py-4">
-            {% block body %}{% endblock %}
+
+        <main class="flex-grow-1 py-4 py-lg-5">
+            <div class="container">
+                {% block body %}{% endblock %}
+            </div>
         </main>
+
         {{ include('layout/rodape.html.twig') }}
     </body>
 </html>

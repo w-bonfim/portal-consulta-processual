@@ -1,5 +1,53 @@
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand fw-semibold" href="{{ path('busca') }}">Consulta Processual</a>
-    </div>
-</nav>
+{% set rota_atual = app.request.attributes.get('_route') %}
+{% set menu = [
+    { rota: 'busca', rotulo: 'Processos', icone: 'lucide:folder' },
+    { rota: 'favoritos', rotulo: 'Favoritos', icone: 'lucide:star' },
+] %}
+
+<header>
+    <nav class="navbar navbar-expand-md navbar-dark pc-navbar" aria-label="Navegação principal">
+        <div class="container">
+            <a class="navbar-brand me-4" href="{{ path('busca') }}">
+                <twig:ux:icon name="lucide:scale"/>
+                Portal Jurídico
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+                    aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menu-principal">
+                <ul class="navbar-nav gap-1 me-auto py-2 py-md-0">
+                    {% for item in menu %}
+                        {% set ativo = rota_atual == item.rota %}
+                        <li class="nav-item">
+                            <a class="nav-link {{ ativo ? 'active' }}" href="{{ path(item.rota) }}" {% if ativo %}aria-current="page"{% endif %}>
+                                <twig:ux:icon :name="item.icone"/>
+                                {{ item.rotulo }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="pc-navbar__acoes pb-3 pb-md-0">
+                    <button type="button" class="pc-navbar__icone-btn" aria-label="Notificações (há novidades)">
+                        <twig:ux:icon name="lucide:bell"/>
+                        <span class="pc-navbar__ponto"></span>
+                    </button>
+
+                    <div class="dropdown">
+                        <button type="button" class="pc-usuario" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="pc-avatar" aria-hidden="true">AR</span>
+                            André Recker
+                            <twig:ux:icon name="lucide:chevron-down"/>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text small text-body-secondary">Usuário fictício (sem login)</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
