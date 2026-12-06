@@ -11,12 +11,12 @@ class Situacao
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\Column(name: 'cod_sit')]
 
     #[ORM\Column(length: 50)]
     private ?string $descricao = null;
 
-    #[ORM\Column(length: 30)]
+    #[ORM\Column(length: 30, unique: true)]
     private ?string $slug = null;
 
     public function getId(): ?int

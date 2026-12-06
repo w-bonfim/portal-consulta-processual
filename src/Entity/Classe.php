@@ -11,7 +11,7 @@ class Classe
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\Column(name: 'cod_classe')]
 
     #[ORM\Column(length: 100)]
     private ?string $descricao = null;

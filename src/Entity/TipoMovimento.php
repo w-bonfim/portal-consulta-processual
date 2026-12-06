@@ -11,7 +11,7 @@ class TipoMovimento
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\Column(name: 'cod_tipo_mov')]
 
     #[ORM\Column(length: 200)]
     private ?string $descricao = null;
