@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Meus favoritos - Portal Jurídico{% endblock %}
+
+{% block body %}
+
+    <div data-controller="lista-favoritos painel" data-lista-favoritos-url-value="{{ path('favoritos_resultados') }}">
+        <h1 class="pc-titulo-pagina">Meus favoritos</h1>
+        <p class="pc-subtitulo-pagina">Processos que você marcou com a estrela para acompanhar.</p>
+
+        <section class="pc-card pc-resultados">
+            <header class="pc-resultados__cabecalho">
+                <h2 class="pc-resultados__titulo">
+                    Favoritos
+                    <span class="pc-resultados__contagem" data-lista-favoritos-target="contagem"></span>
+                </h2>
+            </header>
+
+            <div class="pc-area-resultados" data-lista-favoritos-target="lista">
+                {% block lista %}
+                    {% if processos is defined %}
+                        {% if processos is empty %}
+                            <twig:SemResultado
+                                icone="lucide:star"
+                                titulo="Nenhum favorito encontrado"
+                                mensagem="Os processos marcados não estão mais disponíveis."
+                            />
+                        {% else %}
+                            {{ include('layout/lista_processos.html.twig') }}
+                        {% endif %}
+                    {% else %}
+                        <div class="pc-estado">
+                            <span class="spinner-border text-primary mb-3"></span>
+                            <p class="pc-estado__mensagem">Carregando favoritos...</p>
+                        </div>
+                    {% endif %}
+                {% endblock %}
+            </div>
+        </section>
+
+        <template data-lista-favoritos-target="vazio">
+            <twig:SemResultado
+                icone="lucide:star"
+                titulo="Você ainda não tem favoritos"
+                mensagem="Na consulta, clique na estrela de um processo para acompanhá-lo aqui."
+            >
+                <a href="{{ path('busca') }}" class="btn pc-btn-detalhes mt-3">Ir para a consulta</a>
+            </twig:SemResultado>
+        </template>
+
+        <template data-lista-favoritos-target="erro">
+            <twig:SemResultado
+                variante="erro"
+                icone="lucide:triangle-alert"
+                titulo="Não foi possível carregar os favoritos"
+                mensagem="Ocorreu um erro na requisição. Tente novamente."
+            >
+                <button type="button" class="btn pc-btn-detalhes mt-3" data-action="lista-favoritos#carregar">Tentar novamente</button>
+            </twig:SemResultado>
+        </template>
+
+        {{ include('layout/painel.html.twig') }}
+    </div>
+    
+{% endblock %}
