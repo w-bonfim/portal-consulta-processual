@@ -16,9 +16,6 @@ class SituacaoRepository extends ServiceEntityRepository
         parent::__construct($registry, Situacao::class);
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function opcoes(): array
     {
         $opcoes = [];
