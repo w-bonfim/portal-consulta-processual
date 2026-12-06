@@ -10,8 +10,8 @@ class Polo
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
     #[ORM\Column(name: 'cod_polo')]
+    private ?int $id = null;
 
     #[ORM\Column(length: 50)]
     private ?string $descricao = null;

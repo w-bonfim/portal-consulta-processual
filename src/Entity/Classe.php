@@ -10,8 +10,8 @@ class Classe
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
     #[ORM\Column(name: 'cod_classe')]
+    private ?int $id = null;
 
     #[ORM\Column(length: 100)]
     private ?string $descricao = null;
